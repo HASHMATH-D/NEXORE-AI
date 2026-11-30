@@ -1,0 +1,24 @@
+.env
+.venv312/
+outputs/
+
+# Python cache and environments
+__pycache__/
+*.pyc
+venv/
+.venv*/
+.uv-python/
+
+# Downloaded models and caches
+cache/
+models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Secrets
+.env
+
+# Temporary files
+.ipynb_checkpoints/

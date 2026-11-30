@@ -1,0 +1,70 @@
+from pathlib import Path
+import pyttsx3
+from faster_whisper import WhisperModel
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_DIR = ROOT / "models" / "whisper-small"
+AUDIO_DIR = ROOT / "outputs" / "audio"
+
+_whisper = None
+
+
+def transcribe_audio(audio_path, language_code="en-IN"):
+    global _whisper
+
+    if _whisper is None:
+        MODEL_DIR.parent.mkdir(parents=True, exist_ok=True)
+        _whisper = WhisperModel(
+            "small",
+            device="cpu",
+            compute_type="int8",
+            download_root=str(ROOT / "models" / "whisper"),
+        )
+
+    language = language_code.split("-")[0] if language_code else None
+    segments, info = _whisper.transcribe(
+        str(audio_path),
+        language=language,
+        vad_filter=True,
+    )
+    transcript = " ".join(segment.text.strip() for segment in segments).strip()
+
+    return transcript, {
+        "language": info.language,
+        "language_probability": info.language_probability,
+        "provider": "local-whisper",
+    }
+
+
+def synthesize_speech(text, output_path, language_code="en-IN", voice=None):
+    """
+    Uses the operating system's installed speech engine.
+    Output is WAV. Available voices depend on the operating system.
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    engine = pyttsx3.init()
+    try:
+        voices = engine.getProperty("voices")
+        if voice and voices:
+            match = next(
+                (v for v in voices if voice.lower() in
+                 (v.name + " " + v.id).lower()),
+                None,
+            )
+            if match:
+                engine.setProperty("voice", match.id)
+
+        engine.save_to_file(str(text), str(output_path))
+        engine.runAndWait()
+    finally:
+        engine.stop()
+
+    if not output_path.exists() or output_path.stat().st_size == 0:
+        raise RuntimeError(
+            "Local TTS did not create an audio file. "
+            "Check that a system speech engine is installed."
+        )
+
+    return output_path
