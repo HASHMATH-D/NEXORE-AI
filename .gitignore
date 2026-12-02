@@ -22,3 +22,27 @@ models/
 
 # Temporary files
 .ipynb_checkpoints/
+
+
+# Environments and secrets
+.env
+.env.*
+!.env.example
+.venv/
+.venv-*/
+venv/
+
+# Models and caches
+models/
+cache/
+__pycache__/
+*.pyc
+
+# Large model files
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Runtime files
+.streamlit/secrets.toml

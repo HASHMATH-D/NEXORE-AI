@@ -5,6 +5,19 @@ import sys
 
 from faster_whisper import WhisperModel
 
+# NEXORE_AV_COMPAT_PATCH
+import av
+
+if not getattr(av.open, "_nexore_compat", False):
+    _original_av_open = av.open
+
+    def _nexore_av_open(*args, **kwargs):
+        kwargs.pop("metadata_errors", None)
+        return _original_av_open(*args, **kwargs)
+
+    _nexore_av_open._nexore_compat = True
+    av.open = _nexore_av_open
+
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "models" / "whisper-small"
 AUDIO_DIR = ROOT / "outputs" / "audio"
